@@ -1,0 +1,9 @@
+# Generado por .github/workflows/deploy.yml de RenzoAL7/StoryTrail. No editar a mano.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# El workflow de despliegue agrega aqui el digest de la imagen publicada al copiarlo a K3s-Cortex.
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/renzoal7/storytrail
+    digest: sha256:dc639038e43a9c6a0cc30ecb23b77dd689ac47782e7152f6a4065a39a7de84ed
