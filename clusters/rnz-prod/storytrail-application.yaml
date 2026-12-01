@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: storytrail-prod
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: storytrail
+    app.kubernetes.io/managed-by: cortex-root
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/RenzoAL7/K3s-Cortex.git
+    targetRevision: main
+    # El workflow de RenzoAL7/StoryTrail escribe este overlay con el digest publicado.
+    path: apps/storytrail/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: storytrail
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
