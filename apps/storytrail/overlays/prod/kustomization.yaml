@@ -6,4 +6,4 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/renzoal7/storytrail
-    digest: sha256:08fe2eee667fa56524d527eb447408ece4e06a8e86d2dd58dbb2284a769f78e5
+    digest: sha256:d14fbc7ac8f6d3ab84ff73610039b0d8ac06b5b31d277bbb2f349e19e67670bf
