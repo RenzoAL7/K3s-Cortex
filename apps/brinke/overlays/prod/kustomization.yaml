@@ -6,4 +6,4 @@ resources:
 images:
   - name: ghcr.io/renzoal7/brinke-te-acompa-a
     newName: ghcr.io/renzoal7/brinke-te-acompa-a
-    newTag: sha-3cc801efc52e7e6bd2ea7f9d16ba1ade009ac913
+    newTag: sha-d2d14507884b2d1cbf66d213b53cdf261987edb8
