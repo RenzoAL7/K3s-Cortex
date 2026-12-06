@@ -3,5 +3,6 @@ kind: Kustomization
 namespace: storytrail
 resources:
   - namespace.yaml
+  - panel-estado.yaml
   - site.yaml
   - network-policy.yaml

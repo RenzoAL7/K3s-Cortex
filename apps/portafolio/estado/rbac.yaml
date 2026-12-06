@@ -1,5 +1,7 @@
-# Permisos del panel privado, solo en los namespaces enlazados abajo:
-# listar y seguir (watch) workloads y pods, leer métricas y logs.
+# Permisos del panel privado, solo en los namespaces que enlazan este rol.
+# Cada proyecto lo enlaza en su carpeta (apps/<proyecto>/base/panel-estado.yaml):
+# listar y seguir (watch) workloads y pods, leer métricas y logs, y listar
+# cronjobs, services, ingresses y networkpolicies para dibujar el mapa.
 # Sin secrets, configmaps, exec, port-forward ni escritura.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -17,107 +19,22 @@ rules:
   - apiGroups: [apps]
     resources: [deployments, statefulsets]
     verbs: [list, watch]
+  - apiGroups: [batch]
+    resources: [cronjobs]
+    verbs: [list]
+  - apiGroups: [""]
+    resources: [services]
+    verbs: [list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [list]
   - apiGroups: [metrics.k8s.io]
     resources: [pods]
     verbs: [list]
 ---
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: portafolio
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: brinke
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: gpath
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: gasto-publico
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: terradock
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: portafolio-estado-lectura
-  namespace: storytrail
-  labels:
-    app.kubernetes.io/name: portafolio-estado
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: portafolio-estado-lectura
-subjects:
-  - kind: ServiceAccount
-    name: portafolio-estado
-    namespace: portafolio
----
-# Datos de la VM: capacidad, condiciones y uso de CPU/RAM de los nodos.
+# Datos de la VM: capacidad, condiciones y uso de CPU/RAM de los nodos, y
+# los namespaces con la etiqueta renzoaguilar.dev/panel para descubrir
+# proyectos (solo nombres, etiquetas y anotaciones).
 # Sin nodes/proxy (daría acceso al kubelet) ni escritura.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -129,6 +46,9 @@ rules:
   - apiGroups: [""]
     resources: [nodes]
     verbs: [list]
+  - apiGroups: [""]
+    resources: [namespaces]
+    verbs: [list, watch]
   - apiGroups: [metrics.k8s.io]
     resources: [nodes]
     verbs: [list]

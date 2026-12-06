@@ -3,8 +3,7 @@ kind: Kustomization
 resources:
   - ../../base
   - ../../estado
-# Pone "portafolio" solo a los recursos sin namespace: los RoleBinding de
-# estado/rbac.yaml viven en el namespace de cada proyecto y deben quedarse ahí.
+# Pone "portafolio" solo a los recursos que no fijan su namespace.
 transformers:
   - |-
     apiVersion: builtin
