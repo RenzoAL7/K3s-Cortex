@@ -1,7 +1,7 @@
 # Permisos del panel privado, solo en los namespaces que enlazan este rol.
 # Cada proyecto lo enlaza en su carpeta (apps/<proyecto>/base/panel-estado.yaml):
 # listar y seguir (watch) workloads y pods, leer métricas y logs, y listar
-# cronjobs, services, ingresses y networkpolicies para dibujar el mapa.
+# cronjobs, jobs, services, ingresses y networkpolicies para dibujar el mapa.
 # Sin secrets, configmaps, exec, port-forward ni escritura.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -20,7 +20,7 @@ rules:
     resources: [deployments, statefulsets]
     verbs: [list, watch]
   - apiGroups: [batch]
-    resources: [cronjobs]
+    resources: [cronjobs, jobs]
     verbs: [list]
   - apiGroups: [""]
     resources: [services]
