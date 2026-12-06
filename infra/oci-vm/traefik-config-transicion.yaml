@@ -1,0 +1,33 @@
+# SOLO para la fase 1 del corte a NodePort (docs/traefik-nodeport.md).
+# Igual que la configuración anterior (hostPort 80 + Recreate) más el NodePort 30080,
+# para que el LB pueda usar cualquiera de las dos entradas mientras se cambia.
+# Cambiar solo el Service no modifica el Deployment: no debería reiniciar Traefik.
+# Borrar este archivo cuando el corte esté terminado.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        type: NodePort
+        externalTrafficPolicy: Local
+    providers:
+      kubernetesIngress:
+        publishedService:
+          enabled: false
+        ingressEndpoint:
+          ip: 193.122.221.201
+    ports:
+      web:
+        hostPort: 80
+        nodePort: 30080
+        forwardedHeaders:
+          trustedIPs:
+            - 10.0.0.0/24
+      websecure:
+        nodePort: 30443
+    updateStrategy:
+      type: Recreate

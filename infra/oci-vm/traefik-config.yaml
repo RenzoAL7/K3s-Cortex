@@ -1,4 +1,7 @@
-# Entrada del LB OCI hacia la VM privada: TCP/80. Chart Traefik 40.x.
+# Entrada del LB OCI hacia la VM privada: NodePort 30080 (kube-proxy). Chart Traefik 40.x.
+# Antes era hostPort 80, cuyas reglas NAT se perdían al reiniciar firewalld y nadie las
+# recreaba (502 en todos los sitios). kube-proxy sí reconcilia las del NodePort.
+# Corte y vuelta atrás: docs/traefik-nodeport.md.
 apiVersion: helm.cattle.io/v1
 kind: HelmChartConfig
 metadata:
@@ -8,7 +11,10 @@ spec:
   valuesContent: |-
     service:
       spec:
-        type: ClusterIP
+        type: NodePort
+        # Conserva la IP de origen (el LB, 10.0.0.0/24). Con Cluster, kube-proxy haría SNAT,
+        # Traefik dejaría de confiar en los X-Forwarded-* del LB y las apps verían http.
+        externalTrafficPolicy: Local
     providers:
       kubernetesIngress:
         publishedService:
@@ -17,9 +23,17 @@ spec:
           ip: 193.122.221.201
     ports:
       web:
-        hostPort: 80
+        nodePort: 30080
         forwardedHeaders:
           trustedIPs:
             - 10.0.0.0/24
+      websecure:
+        # Fijo para que no cambie entre instalaciones. No está abierto en OCI.
+        nodePort: 30443
+    # Sin hostPort ya no hay conflicto de puertos: el pod nuevo arranca antes de
+    # retirar el viejo y una actualización de Traefik no corta el tráfico.
     updateStrategy:
-      type: Recreate
+      type: RollingUpdate
+      rollingUpdate:
+        maxUnavailable: 0
+        maxSurge: 1
