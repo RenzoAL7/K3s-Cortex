@@ -108,4 +108,26 @@ subir SHA256SUMS
 
 log "Subido a $BUCKET/$prefijo:"
 (cd "$trabajo" && du -h ./*.gz SHA256SUMS | sed 's#\./##')
+
+# 4. Señal de vida para la alarma cortex-respaldo-ausente de OCI Monitoring: si
+# respaldo_ok no llega en 26 h (timer parado, VM apagada, respaldo fallido), manda
+# un correo al topic cortex-alertas. Valor: bytes subidos. Un fallo aquí no anula
+# la copia ya subida; si se repite, la alarma lo hará notar.
+publicar_metrica() {
+  local datos="$trabajo/metrica.json" bytes salida
+  bytes=$(cat "$trabajo"/*.gz "$trabajo/SHA256SUMS" | wc -c)
+  printf '[{"namespace":"cortex_backup","compartmentId":"%s","name":"respaldo_ok","dimensions":{"host":"ocivm"},"datapoints":[{"timestamp":"%s","value":%s}]}]\n' \
+    "$METRICS_COMPARTMENT_ID" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$bytes" > "$datos"
+  salida=$(oci monitoring metric-data post \
+    --metric-data "file://$datos" \
+    --endpoint "https://telemetry-ingestion.${OCI_REGION:-us-ashburn-1}.oraclecloud.com" 2>&1) \
+    && grep -q '"failed-metrics-count": 0' <<<"$salida" \
+    || { echo "AVISO: no se pudo publicar la métrica respaldo_ok:" >&2; echo "$salida" >&2; return 0; }
+  log "Métrica respaldo_ok publicada ($bytes bytes)"
+}
+if [[ -n "${METRICS_COMPARTMENT_ID:-}" ]]; then
+  publicar_metrica
+else
+  log "AVISO: falta METRICS_COMPARTMENT_ID en /etc/cortex-backup.env; no se publica la métrica"
+fi
 log "Respaldo terminado"
