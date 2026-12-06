@@ -75,8 +75,9 @@ el acceso público anterior, pero deja de anunciar la dirección del Ingress.
 
 Esta configuración de Traefik y el bootstrap son pasos de plataforma manuales
 versionados: **no están reconciliados por la Application de GPath**. El LB y el
-firewall tampoco los administra Argo. Es una VM única, no alta disponibilidad;
-actualizar Traefik con `Recreate` puede interrumpir brevemente el tráfico.
+firewall tampoco los administra Argo. Es una VM única, no alta disponibilidad.
+Con el hostPort, actualizar Traefik con `Recreate` interrumpía brevemente el tráfico;
+tras el corte a NodePort ([Traefik por NodePort](traefik-nodeport.md)) usa `RollingUpdate`.
 
 ## Comprobar sin modificar recursos
 

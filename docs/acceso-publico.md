@@ -7,19 +7,41 @@ gestionada por Argo CD, porque volvería a las imágenes locales antiguas.
 
 ## Configuración
 
+> **Cambio propuesto (diciembre 2026, sin aplicar):** el LB pasa de `10.0.1.232:80`
+> (hostPort) a `10.0.1.232:30080` (NodePort), porque las reglas del hostPort se
+> perdían al reiniciar `firewalld` y todos los sitios daban 502. El repositorio ya
+> contiene el estado final; el corte por fases y la vuelta atrás están en
+> [Traefik por NodePort](traefik-nodeport.md). Hasta completarlo, la VM sigue con la
+> configuración descrita en «Antes del NodePort».
+
 El balanceador existente `lb-rnz-prod-edge` conserva sus listeners 80/443 y su
-certificado de origen. Su único backend sigue siendo `10.0.1.232:80`.
-El health check HTTP pasa de `/` a `/healthz`, esperando HTTP 200.
+certificado de origen. Su único backend set (`bs_lb_2026-0711-0202`) apunta a
+`10.0.1.232:30080`, con health check HTTP `/healthz` en el puerto 30080, esperando 200.
 
-`infra/oci-vm/traefik-config.yaml` utiliza `service.spec.type: ClusterIP`, compatible
-con el chart instalado 40.1.4+up40.1.0. `service.type` era ignorado por esta versión.
-El entrypoint web expone `hostPort: 80`; el firewall permite ese puerto desde
-`10.0.0.0/24`, la subred del LB. Las listas de seguridad OCI existentes ya permiten
-ese recorrido. La VM permanece privada; no se abre Kubernetes ni Argo CD al público.
+`infra/oci-vm/traefik-config.yaml` define el Service de Traefik como `NodePort`
+(`service.spec.type`, compatible con el chart instalado 40.1.4+up40.1.0;
+`service.type` era ignorado por esta versión), con `web` en el NodePort fijo `30080`
+y `externalTrafficPolicy: Local` para que Traefik vea la IP del LB y siga confiando en
+sus cabeceras `X-Forwarded-*` (`trustedIPs: 10.0.0.0/24`). kube-proxy mantiene las
+reglas del NodePort y las rehace si algo vacía la tabla `nat`.
 
-La estrategia `Recreate` evita que dos pods Traefik compitan por el mismo hostPort.
-En esta VM única una actualización de Traefik tiene una breve interrupción: no HA.
-No se exponen por hostPort el dashboard, métricas ni el puerto TLS interno de Traefik.
+El tráfico que entra por DNAT (NodePort, y antes hostPort) no pasa por la cadena
+`INPUT` de firewalld: su `filter_FORWARD` acepta todo lo que ya tiene DNAT. El filtro
+real es la security list de la subred privada, que permite TCP/30080 solo desde
+`10.0.0.0/24`, la subred del LB. La VM permanece privada; no se abre Kubernetes ni
+Argo CD al público. `websecure` tiene el NodePort fijo `30443`, sin abrir en OCI.
+
+Sin hostPort, Traefik usa `RollingUpdate` (`maxUnavailable: 0`, `maxSurge: 1`): el pod
+nuevo arranca antes de retirar el viejo, así que actualizar Traefik no corta el tráfico.
+Sigue siendo una VM única: no hay alta disponibilidad.
+
+### Antes del NodePort
+
+Hasta el corte, el backend era `10.0.1.232:80`, con health check en el puerto 80. El
+entrypoint web exponía `hostPort: 80` con estrategia `Recreate`, para que dos pods no
+compitieran por el mismo puerto. Esas reglas las crea el plugin CNI `portmap` solo al
+crear el pod; un reinicio de `firewalld` las borraba y había que recrear el pod de
+Traefik (`kubectl -n kube-system delete pod -l app.kubernetes.io/name=traefik`).
 
 Cloudflare → TLS al LB OCI → HTTP privado a Traefik → web/API.
 El último tramo privado no usa TLS; no afirmar cifrado extremo a extremo.
@@ -40,15 +62,14 @@ kubectl kustomize apps/gpath/overlays/public-demo | ssh OCI_VM \
   'sudo /usr/local/bin/k3s kubectl apply -f -'
 ```
 
-En la VM, regla runtime y persistente:
+En OCI, el backend set existente usa el backend `10.0.1.232:30080` y el health check
+HTTP en el puerto 30080, ruta `/healthz`, respuesta 200; la security list de la subred
+privada admite TCP/30080 desde `10.0.0.0/24`. No crear un segundo balanceador. Los
+comandos exactos están en [Traefik por NodePort](traefik-nodeport.md).
 
-```bash
-sudo firewall-cmd --add-rich-rule='rule family=ipv4 source address=10.0.0.0/24 port port=80 protocol=tcp accept'
-sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.0.0/24 port port=80 protocol=tcp accept'
-```
-
-En OCI, editar únicamente el health check del backend set existente a HTTP,
-puerto 80, ruta `/healthz`, respuesta 200. No crear un segundo balanceador.
+La regla rica de firewalld para el puerto 80 desde `10.0.0.0/24`, creada en la
+exposición inicial, no filtraba el tráfico del hostPort (ver arriba). Se retira en la
+limpieza del corte a NodePort; no hace falta una regla equivalente para el 30080.
 
 ## Comprobar y revertir
 
@@ -60,9 +81,9 @@ curl --fail https://gpath.tech/healthz
 curl --fail https://gpath.tech/api/release
 ```
 
-Para volver a acceso privado: aplicar `growth-demo`, quitar `ports.web.hostPort`
-del HelmChartConfig y retirar las dos reglas de firewall anteriores usando
-`--remove-rich-rule`. Esto dejará deliberadamente sin servicio al LB público.
+Para volver a acceso privado: aplicar `growth-demo`, volver el Service de Traefik a
+`ClusterIP` (quitando `ports.web.nodePort`) y retirar la regla TCP/30080 de la security
+list. Esto dejará deliberadamente sin servicio al LB público.
 El respaldo previo de Traefik está en la VM en
 `/home/opc/cortex-setup/traefik-config-before-public.yaml`; tenía el campo antiguo
 `service.type`, por lo que debe corregirse a `service.spec.type` al reutilizarlo.
