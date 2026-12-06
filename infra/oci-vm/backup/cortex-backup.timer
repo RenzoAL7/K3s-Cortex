@@ -1,0 +1,13 @@
+# Instalar en /etc/systemd/system/ y activar: sudo systemctl enable --now cortex-backup.timer
+[Unit]
+Description=Respaldo nocturno de K3s-Cortex
+
+[Timer]
+# 03:00 en Lima: fuera del horario de los CronJobs (lima-rent-weekly corre los lunes a las 06:00).
+OnCalendar=*-*-* 03:00:00 America/Lima
+RandomizedDelaySec=10min
+# Si la VM estaba apagada a esa hora, corre apenas vuelva.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

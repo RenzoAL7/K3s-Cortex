@@ -1,0 +1,8 @@
+# Instalar en /etc/systemd/system/. Lo arranca OnFailure= de cortex-backup.service.
+[Unit]
+Description=Aviso de fallo del respaldo de K3s-Cortex
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cortex-backup.env
+ExecStart=/usr/local/sbin/cortex-backup-aviso
