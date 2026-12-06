@@ -54,6 +54,26 @@ sudo /usr/local/bin/k3s kubectl top nodes
 Busca `Ready` en el nodo y `Running` / `1/1` en los pods. Los jobs de instalación
 pueden aparecer `Completed`: terminaron su trabajo, no es un fallo.
 
+### kubectl sin sudo
+
+El usuario `opc` también puede usar `kubectl` directo. Se configuró así:
+
+```bash
+sudo install -m 600 -o opc -g opc /etc/rancher/k3s/k3s.yaml ~/.kube/config
+touch ~/.kube/k3s-cli.yaml
+echo 'export K3S_CONFIG_FILE=$HOME/.kube/k3s-cli.yaml' >> ~/.bashrc
+```
+
+`/usr/local/bin/kubectl` es el binario `k3s`. Sin `K3S_CONFIG_FILE` intenta leer la
+config del servidor en `/etc/rancher/k3s`, que solo puede leer root, y en cada llamada
+avisa `open /etc/rancher/k3s/config.yaml.d: permission denied`. Con una config vacía
+deja de hacerlo. Las credenciales salen de `~/.kube/config`.
+
+`~/.kube/config` es una copia: su certificado de cliente vence el 6 de septiembre de
+2027. K3s renueva sus certificados al reiniciarse en los meses previos y reescribe
+`k3s.yaml`, pero la copia no se actualiza. Si `kubectl` da `certificate has expired`,
+volver a ejecutar la primera línea.
+
 ## Acceder sin abrir puertos públicos
 
 En una terminal del Mac, mantener abierta:
