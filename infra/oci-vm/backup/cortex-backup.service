@@ -1,0 +1,19 @@
+# Instalar en /etc/systemd/system/. Lo dispara cortex-backup.timer.
+# Prueba manual: sudo systemctl start cortex-backup.service
+[Unit]
+Description=Respaldo de K3s-Cortex en OCI Object Storage
+Wants=network-online.target
+After=network-online.target k3s.service
+# Si falla, avisa por OCI Notifications.
+OnFailure=cortex-backup-aviso.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cortex-backup.env
+ExecStart=/usr/local/sbin/cortex-backup
+# No competir con las aplicaciones por CPU ni disco.
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min
+PrivateTmp=yes
+NoNewPrivileges=yes

@@ -91,4 +91,6 @@ fija sus imágenes por digest y Brinke por un tag con el SHA del commit.
 - Es una sola VM: no hay alta disponibilidad.
 - Traefik, Argo CD, el firewall y el balanceador se configuran a mano y Argo CD no
   los reconcilia.
-- El backup del estado de K3s y su prueba de restauración siguen pendientes.
+- El estado de K3s y las bases Postgres se respaldan cada noche en Object Storage
+  ([respaldo de la VM](infra/oci-vm/backup/README.md)). La restauración se probó en
+  contenedores, no todavía en una VM nueva.
