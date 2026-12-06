@@ -43,6 +43,12 @@ La opción 1 deja el reenvío en manos de un componente que se reconcilia solo y
 patrón estándar para un LB de nube delante de Kubernetes. Además permite pasar Traefik
 a `RollingUpdate`, así que sus actualizaciones dejan de cortar el tráfico.
 
+En la práctica, el `RollingUpdate` solo no alcanzó: al retirar el pod viejo quedó un 502
+(17:32:23 UTC), porque el LB tenía conexiones keep-alive abiertas contra él. Desde el
+6 de diciembre, `traefik-config.yaml` agrega un cierre ordenado: 20 s atendiendo tras
+SIGTERM y keep-alive de 10 s como máximo. Probado con dos `rollout restart` bajo
+tráfico continuo en 4 sitios: 0 errores.
+
 ## Cambios en el repositorio
 
 - `infra/oci-vm/traefik-config.yaml` (estado final): Service `NodePort` con
