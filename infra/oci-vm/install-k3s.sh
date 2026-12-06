@@ -14,6 +14,9 @@ install -d -m 700 /etc/rancher/k3s
 install -m 600 "$recipe_dir/k3s-config.yaml" /etc/rancher/k3s/config.yaml
 install -d -m 755 /var/lib/rancher/k3s/server/manifests
 install -m 600 "$recipe_dir/traefik-config.yaml" /var/lib/rancher/k3s/server/manifests/traefik-config.yaml
+# Limpieza de imágenes del kubelet (drop-in sobre la config que genera K3s).
+install -d -m 700 /var/lib/rancher/k3s/agent/etc/kubelet.conf.d
+install -m 600 "$recipe_dir/kubelet-imagenes.conf" /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/50-imagenes.conf
 if systemctl is-active --quiet firewalld; then
   # Únicamente las redes internas de pods/servicios. No se abre ningún puerto público.
   for network in 10.42.0.0/16 10.43.0.0/16; do

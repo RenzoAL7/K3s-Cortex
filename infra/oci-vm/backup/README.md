@@ -113,8 +113,9 @@ sudo install -m 600 /tmp/r/state.db /var/lib/rancher/k3s/server/db/state.db
 sudo rm -rf /tmp/r
 ```
 
-Luego seguir `install-k3s.sh` desde la regla de firewall en adelante, con la misma
-versión de K3s (`v1.36.4+k3s1`). El script se detiene si ya existe `config.yaml`.
+Luego seguir `install-k3s.sh` desde la instalación de `kubelet-imagenes.conf` en
+adelante, con la misma versión de K3s (`v1.36.4+k3s1`). Ese drop-in del kubelet
+vive en `agent/` y no entra en la copia. El script se detiene si ya existe `config.yaml`.
 Argo CD vuelve con sus Applications y resincroniza desde Git. Los PVC de
 `local-path` vuelven vacíos: restaurar cada Postgres como en la sección anterior.
 
