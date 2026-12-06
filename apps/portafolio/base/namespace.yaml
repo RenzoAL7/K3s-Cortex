@@ -3,7 +3,10 @@ kind: Namespace
 metadata:
   name: portafolio
   labels:
+    renzoaguilar.dev/panel: "true"
     app.kubernetes.io/part-of: portafolio
     pod-security.kubernetes.io/audit: restricted
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
+  annotations:
+    renzoaguilar.dev/nombre: Portafolio

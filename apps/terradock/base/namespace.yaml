@@ -3,6 +3,9 @@ kind: Namespace
 metadata:
   name: terradock
   labels:
+    renzoaguilar.dev/panel: "true"
     app.kubernetes.io/part-of: terradock
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: v1.36
+  annotations:
+    renzoaguilar.dev/nombre: TerraDock

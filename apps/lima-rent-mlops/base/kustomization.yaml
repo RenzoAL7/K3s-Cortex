@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: lima-rent
 resources:
   - namespace.yaml
+  - panel-estado.yaml
   - config.yaml
   - postgres.yaml
   - mlflow.yaml

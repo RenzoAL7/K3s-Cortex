@@ -31,8 +31,9 @@ spec:
           imagePullPolicy: IfNotPresent
           env:
             # namespace=Nombre visible. Cada namespace necesita su RoleBinding en rbac.yaml.
-            - name: ESTADO_PROYECTOS
-              value: "portafolio=Portafolio,brinke=Brinke,gpath=GPath,gasto-publico=Perú Budget Data Platform,terradock=TerraDock,storytrail=StoryTrail"
+            # Proyectos: cada namespace con esta etiqueta (ver apps/<proyecto>/base/panel-estado.yaml).
+            - name: ESTADO_ETIQUETA
+              value: renzoaguilar.dev/panel=true
             # Cloudflare Zero Trust → Access → Applications → la app de k3s.renzoaguilar.dev.
             # Sin estos dos valores el servicio no arranca (falla cerrado).
             - name: ESTADO_ACCESS_TEAM

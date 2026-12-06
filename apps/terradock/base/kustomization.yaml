@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: terradock
 resources:
   - namespace.yaml
+  - panel-estado.yaml
   - deployment.yaml
   - service.yaml
   - network-policy.yaml
