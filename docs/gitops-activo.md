@@ -2,19 +2,30 @@
 
 ## Estado actual
 
-Verificado el 9 de noviembre de 2026 con `kubectl get applications` en la VM:
+Verificado el 6 de diciembre de 2026 con `kubectl -n argocd get applications` en la VM:
+las 9 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex`
+(rama `main`).
 
-| Application | Estado | Origen |
+| Application | Origen | Sync automático |
 |---|---|---|
-| `cortex-root` | `Synced` / `Healthy` | `clusters/rnz-prod` |
-| `gpath-prod` | `Synced` / `Healthy` | `apps/gpath/overlays/growth` |
-| `brinke-prod` | `Synced` / `Healthy` | `apps/brinke/overlays/prod` |
-| `terradock-public` | `Synced` / `Healthy` | Registrada fuera de este repositorio |
+| `cortex-root` | `clusters/rnz-prod` | prune + selfHeal |
+| `gpath-prod` | `apps/gpath/overlays/growth` | prune + selfHeal |
+| `brinke-prod` | `apps/brinke/overlays/prod` | prune + selfHeal |
+| `peru-budget-prod` | `apps/peru-budget-data-platform/overlays/2ocpu` | prune + selfHeal |
+| `portafolio-prod` | `apps/portafolio/overlays/prod` | prune + selfHeal |
+| `terradock-public` | `apps/terradock/overlays/ip` | prune + selfHeal |
+| `lima-rent-prod` | `apps/lima-rent-mlops/overlays/prod` | prune + selfHeal |
+| `storytrail-prod` | `apps/storytrail/overlays/prod` | prune + selfHeal |
+| `argocd-config` | `infra/argocd` | solo selfHeal (sin prune) |
 
-`cortex-root` registra `gpath-prod` y `brinke-prod`. No administra
-`terradock-public`, que no volvería sola si se reconstruye la VM. Las tres
-Applications de este repositorio usan el finalizer de Argo CD: borrar `cortex-root`
-eliminaría también GPath y Brinke.
+`cortex-root` se crea a mano desde `bootstrap/root-application.yaml` y registra las
+otras 8 (`clusters/rnz-prod/kustomization.yaml`). Si se reconstruye la VM, aplicar
+ese archivo trae todo de vuelta.
+
+Todas menos `argocd-config` tienen el finalizer de Argo CD: **borrar `cortex-root`
+borraría todas las aplicaciones y sus recursos**. `argocd-config` no tiene finalizer
+ni prune, y sus parches llevan `Delete=false,Prune=false`, así que retirarla nunca
+borra Argo CD.
 
 Es una observación puntual, no una garantía de disponibilidad.
 
@@ -58,9 +69,10 @@ durante esta activación.
 
 ## Por qué el Ingress ya aparece Healthy
 
-Traefik recibe tráfico por el LB OCI existente, pero su Service es `ClusterIP`.
-No había una dirección externa del Service que publicar en el estado del Ingress;
-Argo mostraba `Progressing` aunque la web respondía.
+Traefik recibe tráfico por el LB OCI existente, pero su Service no es de tipo
+`LoadBalancer` (hoy es `NodePort`, antes `ClusterIP`). No hay una dirección externa
+del Service que publicar en el estado del Ingress; sin este ajuste Argo mostraba
+`Progressing` aunque la web respondía.
 
 `infra/oci-vm/traefik-config.yaml` desactiva `publishedService` y configura
 `providers.kubernetesIngress.ingressEndpoint.ip` con la IP real del LB,
@@ -68,10 +80,9 @@ Argo mostraba `Progressing` aunque la web respondía.
 evaluación de salud de Argo ni se inventó un estado Healthy. Si cambia la IP del
 LB, actualizar esta configuración también.
 
-El archivo se instaló en la VM como
-`/var/lib/rancher/k3s/server/manifests/traefik-config.yaml`. El respaldo previo está
-en `/home/opc/cortex-setup/traefik-config-before-status.yaml`. Reaplicarlo conserva
-el acceso público anterior, pero deja de anunciar la dirección del Ingress.
+El archivo se instala en la VM como
+`/var/lib/rancher/k3s/server/manifests/traefik-config.yaml`. Hoy todos los Ingress
+publican `193.122.221.201`.
 
 Esta configuración de Traefik y el bootstrap son pasos de plataforma manuales
 versionados: **no están reconciliados por la Application de GPath**. El LB y el
@@ -81,12 +92,13 @@ tras el corte a NodePort ([Traefik por NodePort](traefik-nodeport.md)) usa `Roll
 
 ## Comprobar sin modificar recursos
 
-Dentro de la VM:
+Dentro de la VM (`kubectl` sin sudo, ver
+[primer despliegue](primer-despliegue.md#kubectl-sin-sudo)):
 
 ```bash
-sudo /usr/local/bin/k3s kubectl -n argocd get applications
-sudo /usr/local/bin/k3s kubectl -n gpath get deployments,pods,services,ingress
-sudo /usr/local/bin/k3s kubectl -n argocd get application gpath-prod \
+kubectl -n argocd get applications
+kubectl -n gpath get deployments,pods,services,ingress
+kubectl -n argocd get application gpath-prod \
   -o jsonpath='{.status.sync.revision}{"\n"}{.status.operationState.phase}{"\n"}'
 ```
 

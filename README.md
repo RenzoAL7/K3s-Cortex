@@ -4,7 +4,7 @@ Infraestructura como código para administrar un clúster K3s de un solo nodo en
 Oracle Cloud mediante GitOps.
 
 Argo CD sincroniza las aplicaciones desde `main` con el patrón app-of-apps: la
-Application raíz `cortex-root` registra GPath y Brinke. Ver
+Application raíz `cortex-root` registra las 8 Applications de `clusters/rnz-prod`. Ver
 [GitOps activo](docs/gitops-activo.md) para el estado verificado, las comprobaciones
 y el recorrido de publicación.
 
@@ -19,6 +19,8 @@ y el recorrido de publicación.
 | TerraDock | [terradock.renzoaguilar.dev](https://terradock.renzoaguilar.dev) |
 | Brinke | [brinke.renzoaguilar.dev](https://brinke.renzoaguilar.dev) |
 | Lima Rent | [lima-rent.renzoaguilar.dev](https://lima-rent.renzoaguilar.dev) |
+| StoryTrail | [storytrail.renzoaguilar.dev](https://storytrail.renzoaguilar.dev) |
+| Portafolio | [renzoaguilar.dev](https://renzoaguilar.dev) |
 
 ---
 
