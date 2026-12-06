@@ -13,3 +13,7 @@ metadata:
 data:
   # Respaldo del webhook: revisa los repositorios cada minuto en vez de cada 3.
   timeout.reconciliation: 60s
+  # Sin cuenta local admin: no queda contraseña que robar. Argo CD no tiene Ingress ni
+  # SSO; se opera con kubectl y la interfaz se abre con `argocd admin dashboard`, que
+  # usa el kubeconfig de la VM (docs/primer-despliegue.md).
+  admin.enabled: "false"

@@ -72,23 +72,18 @@ curl http://localhost:18080/api/release
 Abre `http://localhost:18080` para ver la demo que corre en la VM. El overlay demo
 usa el host `localhost` para este túnel; la producción conserva `gpath.tech`.
 
-Para Argo CD, otro túnel:
+Para Argo CD: la cuenta local `admin` está desactivada (`admin.enabled: "false"` en
+`infra/argocd/argocd-cm.yaml`) y no hay SSO, así que no hay contraseña. El estado se
+consulta con `kubectl -n argocd get applications`. Para ver la interfaz, `argocd admin
+dashboard` se autentica con el kubeconfig de la VM. Requiere la CLI `argocd` en la VM,
+con la misma versión que el servidor (v3.5.2):
 
 ```bash
-ssh -L 18081:127.0.0.1:18081 OCI_VM \
-  'sudo /usr/local/bin/k3s kubectl -n argocd port-forward --address 127.0.0.1 service/argocd-server 18081:443'
+ssh -L 18081:127.0.0.1:18081 OCI_VM 'argocd admin dashboard -n argocd --port 18081'
 ```
 
-Interfaz: `https://localhost:18081` (certificado interno de Argo CD, solo para este
-túnel). El usuario inicial es `admin`. Consulta la contraseña únicamente en tu terminal:
-
-```bash
-sudo /usr/local/bin/k3s kubectl -n argocd get secret argocd-initial-admin-secret \
-  -o jsonpath='{.data.password}' | base64 -d
-```
-
-Cámbiala después de entrar. No pegues contraseña, token de k3s ni kubeconfig en el repo
-o el chat. La sesión Bastion expira; si el túnel no conecta, ejecuta `bastion-start OCI_VM`.
+Interfaz: `http://localhost:18081`. La sesión Bastion expira; si el túnel no conecta,
+ejecuta `bastion-start OCI_VM`. No pegues token de k3s ni kubeconfig en el repo o el chat.
 
 ## Cómo se activó GitOps
 
