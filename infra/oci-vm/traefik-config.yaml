@@ -32,6 +32,10 @@ spec:
         nodePort: 30443
     # Sin hostPort ya no hay conflicto de puertos: el pod nuevo arranca antes de
     # retirar el viejo y una actualización de Traefik no corta el tráfico.
+    # Sin requests era BestEffort: lo primero que se desaloja si falta memoria.
+    resources:
+      requests: {cpu: 25m, memory: 64Mi}
+      limits: {memory: 256Mi}
     updateStrategy:
       type: RollingUpdate
       rollingUpdate:

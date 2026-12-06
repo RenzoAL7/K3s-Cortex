@@ -1,0 +1,106 @@
+# Parches parciales (ServerSideApply) sobre los workloads de install.yaml: solo
+# requests y límites de memoria. Sin ellos todo Argo CD era BestEffort, lo primero
+# que el kubelet desaloja si falta memoria. Requests cerca del consumo medido el
+# 2026-12-06; límites con margen para picos (sincronizaciones, kustomize).
+# Sin límite de CPU para no estrangular las reconciliaciones.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: argocd-application-controller
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-application-controller
+          resources:
+            requests: {cpu: 25m, memory: 256Mi}
+            limits: {memory: 768Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-repo-server
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-repo-server
+          resources:
+            requests: {cpu: 10m, memory: 96Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-server
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-server
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-redis
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: redis
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-applicationset-controller
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-applicationset-controller
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-notifications-controller
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  template:
+    spec:
+      containers:
+        - name: argocd-notifications-controller
+          resources:
+            requests: {cpu: 5m, memory: 32Mi}
+            limits: {memory: 128Mi}
+---
+# Dex solo sirve para SSO: no hay SSO configurado y la cuenta admin está
+# desactivada (argocd-cm.yaml). Apagado libera ~150 Mi. Para volver a usar SSO,
+# quitar este parche y configurar dex.config.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argocd-dex-server
+  annotations:
+    argocd.argoproj.io/sync-options: Delete=false,Prune=false
+spec:
+  replicas: 0

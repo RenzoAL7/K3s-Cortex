@@ -23,6 +23,14 @@ spec:
       labels: {app: lima-rent-postgres}
     spec:
       automountServiceAccountToken: false
+      # Pod Security restricted. La imagen arranca como root solo para ajustar permisos
+      # del PGDATA y luego baja al usuario postgres (70); los datos ya son de 70, así que
+      # arranca directo como 70 (probado en Docker con datos existentes, 2026-12-06).
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        seccompProfile: {type: RuntimeDefault}
       containers:
         - name: postgres
           # 17.6-alpine fijado por digest (índice multi-arquitectura): Docker Hub puede
@@ -37,6 +45,9 @@ spec:
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef: {name: lima-rent-postgres, key: POSTGRES_PASSWORD}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
           readinessProbe:
             exec:
               command: [pg_isready, -U, mlflow]

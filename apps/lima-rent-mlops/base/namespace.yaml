@@ -4,5 +4,8 @@ metadata:
   name: lima-rent
   labels:
     renzoaguilar.dev/panel: "true"
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
   annotations:
     renzoaguilar.dev/nombre: Lima Rent MLOps

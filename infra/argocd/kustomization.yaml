@@ -3,4 +3,6 @@ kind: Kustomization
 namespace: argocd
 resources:
   - argocd-cm.yaml
+  - namespace.yaml
+  - recursos.yaml
   - webhook.yaml
