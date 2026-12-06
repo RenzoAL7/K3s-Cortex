@@ -41,3 +41,13 @@ spec:
       rollingUpdate:
         maxUnavailable: 0
         maxSurge: 1
+    # Cierre ordenado. Al recibir SIGTERM, Traefik sigue atendiendo 20 s (el pod ya
+    # figura como terminando, así que kube-proxy manda las conexiones nuevas al pod
+    # nuevo) y luego da 10 s a lo que esté en curso. Las conexiones keep-alive del LB se cierran limpias
+    # (Connection: close) al cumplir 10 s, así que en esos 20 s el LB se pasa al pod
+    # nuevo sin peticiones cortadas. Sin esto, cada actualización de Traefik dejaba un
+    # 502 (6-dic-2026 17:32:23 UTC). 20 + 10 s < terminationGracePeriodSeconds (60).
+    additionalArguments:
+      - "--entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=20s"
+      - "--entryPoints.web.transport.lifeCycle.graceTimeOut=10s"
+      - "--entryPoints.web.transport.keepAliveMaxTime=10s"
