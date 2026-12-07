@@ -7,11 +7,11 @@ patches:
 - target:
     kind: ConfigMap
     name: airflow-config
-  patch: '- {op: replace, path: /data/PIPELINE_IMAGE, value: "ghcr.io/renzoal7/gasto-pipeline@sha256:799a58a739c5cd4b0025716688735c3d525a6bd367360e818776ad11570c45f4"}'
+  patch: '- {op: replace, path: /data/PIPELINE_IMAGE, value: "ghcr.io/renzoal7/gasto-pipeline@sha256:f9de53e472cab4c5db859c1a9aab730fef81c53767cbefba63a59462245ae5f6"}'
 images:
 - name: ghcr.io/renzoal7/gasto-airflow
-  digest: sha256:0aa7c98bedb86a3071f56d077fa448216f33b1c41908d8db09ec070fc102ceb5
+  digest: sha256:82abbc7be9e4d85697b849c00ad78dd83a35478526dd676576aae37d617ed987
 - name: ghcr.io/renzoal7/gasto-search
-  digest: sha256:0d5dfa75211d11a8ac9ecc8c9dec17682af354ad5ee1db6d182920477168889b
+  digest: sha256:7cc53aa9b8c9a778bfdd9b2f79f1a532473f64694af2bb7e3f234965379b9968
 - name: ghcr.io/renzoal7/gasto-site
-  digest: sha256:c40981f2bfb528fbf2c065586c7bb79c4ebb9397075deb44e59d2de72ef32ddd
+  digest: sha256:c478e0e97238482b1e175c141916dbb1696388a011a7c61d156ceb9282dba7f3
