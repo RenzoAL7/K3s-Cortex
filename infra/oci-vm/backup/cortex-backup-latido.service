@@ -1,0 +1,17 @@
+# Instalar en /etc/systemd/system/. Lo dispara cortex-backup-latido.timer.
+# Prueba manual: sudo systemctl start cortex-backup-latido.service
+[Unit]
+Description=Latido del respaldo de K3s-Cortex (OCI Monitoring)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cortex-backup.env
+ExecStart=/usr/local/sbin/cortex-backup-latido
+TimeoutStartSec=2min
+Nice=10
+PrivateTmp=yes
+NoNewPrivileges=yes
+# Solo lee /var/lib/cortex-backup y llama a la API: /usr, /boot y /etc en solo lectura.
+ProtectSystem=full

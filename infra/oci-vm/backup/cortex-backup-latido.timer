@@ -1,0 +1,13 @@
+# Instalar en /etc/systemd/system/ y activar: sudo systemctl enable --now cortex-backup-latido.timer
+[Unit]
+Description=Latido del respaldo de K3s-Cortex cada 15 minutos
+
+[Timer]
+# Cada 15 min, y también 2 min después de arrancar la VM. La alarma de ausencia
+# espera 1 h sin datos: un reinicio corto no la dispara.
+OnCalendar=*:0/15
+OnBootSec=2min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

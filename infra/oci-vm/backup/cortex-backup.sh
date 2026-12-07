@@ -109,10 +109,17 @@ subir SHA256SUMS
 log "Subido a $BUCKET/$prefijo:"
 (cd "$trabajo" && du -h ./*.gz SHA256SUMS | sed 's#\./##')
 
-# 4. Señal de vida para la alarma cortex-respaldo-ausente de OCI Monitoring: si
-# respaldo_ok no llega en 26 h (timer parado, VM apagada, respaldo fallido), manda
-# un correo al topic cortex-alertas. Valor: bytes subidos. Un fallo aquí no anula
-# la copia ya subida; si se repite, la alarma lo hará notar.
+# 4. Hora del último respaldo exitoso. cortex-backup-latido la convierte cada
+# 15 min en la métrica respaldo_edad_horas, que vigilan las alarmas.
+# Escritura atómica: el latido nunca lee un archivo a medias.
+install -d -m 755 /var/lib/cortex-backup
+date -u +%s > /var/lib/cortex-backup/ultimo-ok.tmp
+mv -f /var/lib/cortex-backup/ultimo-ok.tmp /var/lib/cortex-backup/ultimo-ok
+log "Registrado en /var/lib/cortex-backup/ultimo-ok"
+
+# 5. Métrica respaldo_ok (valor: bytes subidos), para ver en Monitoring cuándo
+# hubo respaldo y de qué tamaño. Ninguna alarma depende de ella. Un fallo aquí
+# no anula la copia ya subida.
 publicar_metrica() {
   local datos="$trabajo/metrica.json" bytes salida
   bytes=$(cat "$trabajo"/*.gz "$trabajo/SHA256SUMS" | wc -c)
