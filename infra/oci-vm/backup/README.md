@@ -1,18 +1,33 @@
 # Respaldo de la VM
 
 Cada noche a las 03:00 (hora de Lima) la VM sube a OCI Object Storage lo necesario
-para reconstruir el clúster y sus bases de datos. Llega un correo si el respaldo falla
-y también si pasan 26 horas sin uno exitoso (timer desactivado, VM apagada, etc.).
+para reconstruir el clúster y sus bases de datos. Llega un correo si el respaldo falla,
+si pasan 26 horas sin uno exitoso (timer desactivado, fallos repetidos) y si la VM
+deja de dar señales durante 1 hora (apagada, sin red).
 
 ```text
 cortex-backup.timer (03:00 America/Lima)
   └─▶ cortex-backup.service ──ok──▶ cortex-backups/ocivm/<fecha>/
-           │                   └──▶ métrica respaldo_ok ─┐
-           └──falla──▶ cortex-backup-aviso.service ─┐     │ 26 h sin datos
-                                                     ▼     ▼
-                                   topic cortex-alertas ◀─ alarma cortex-respaldo-ausente
-                                            └─▶ correo
+           │                   └──▶ /var/lib/cortex-backup/ultimo-ok
+           └──falla──▶ cortex-backup-aviso.service ──────────┐
+                                                             │
+cortex-backup-latido.timer (cada 15 min)                     │
+  └─▶ cortex-backup-latido.service                           │
+           └──▶ métrica respaldo_edad_horas ─┬─ > 26 ────────┤ alarma cortex-respaldo-ausente
+                                             └─ 1 h sin datos┤ alarma cortex-latido-ausente
+                                                             ▼
+                                          topic cortex-alertas ─▶ correo
 ```
+
+### Por qué un latido
+
+En OCI, `absent()` se dispara en cuanto la ventana de la consulta (aquí `[1h]`) queda
+sin datos; el número entre paréntesis, como en `absent(26h)`, no es un
+plazo de gracia sino cuánto tiempo sigue evaluándose la ausencia. Y el retraso de
+disparo (`pending-duration`) llega como mucho a 1 h. Una métrica diaria no se puede
+vigilar con `absent()`: la primera versión de la alarma avisaba una hora después de
+cada respaldo. Por eso la VM publica cada 15 min cuántas horas lleva sin respaldo
+exitoso, y las alarmas vigilan ese valor.
 
 ## Qué se guarda
 
@@ -50,9 +65,10 @@ cifrado. El bucket es privado.
 | Policy `cortex-vm-backup-escritura` | La VM solo puede crear y listar objetos del bucket |
 | Topic `cortex-alertas` + suscripción por correo | Aviso de fallo |
 | Policy `cortex-vm-backup-aviso` | La VM solo puede publicar en ese topic |
-| Policy `cortex-vm-backup-metricas` | La VM solo puede publicar métricas del namespace `cortex_backup` |
+| Policy `cortex-vm-backup-metricas` | La VM solo puede publicar métricas del namespace `cortex_backup` (`respaldo_edad_horas` y `respaldo_ok`) |
 | Policy de backup `cortex-mensual-gratis` (Block Volume) | Backup incremental del boot volume de `OCI_VM` el día 1 de cada mes, 09:00 UTC, retenido 40 días |
-| Alarma `cortex-respaldo-ausente` (Monitoring) | `respaldo_ok[1h]{host = "ocivm"}.groupBy(host).absent(26h)`, crítica, al topic `cortex-alertas` |
+| Alarma `cortex-respaldo-ausente` (Monitoring) | `respaldo_edad_horas[1h]{host = "ocivm"}.groupBy(host).last() > 26`, crítica, al topic `cortex-alertas` |
+| Alarma `cortex-latido-ausente` (Monitoring) | `respaldo_edad_horas[1h]{host = "ocivm"}.groupBy(host).absent(72h)`, crítica, al topic `cortex-alertas` |
 
 La VM se autentica con instance principal: no guarda claves. Tampoco puede leer,
 sobrescribir ni borrar copias, así que alguien que entre a la VM no puede destruir
@@ -63,7 +79,7 @@ los respaldos. Para leerlos hace falta la cuenta del propietario.
 Requiere `python39-oci-cli` (repositorio `ol9_oci_included`). Desde el Mac:
 
 ```bash
-scp infra/oci-vm/backup/{cortex-backup.sh,cortex-backup-aviso.sh,*.service,*.timer,cortex-backup.env.example} OCI_VM:/tmp/
+scp infra/oci-vm/backup/{cortex-backup.sh,cortex-backup-aviso.sh,cortex-backup-latido.sh,*.service,*.timer,cortex-backup.env.example} OCI_VM:/tmp/
 ```
 
 En la VM:
@@ -72,28 +88,34 @@ En la VM:
 sudo dnf install -y python39-oci-cli
 sudo install -m 700 /tmp/cortex-backup.sh /usr/local/sbin/cortex-backup
 sudo install -m 700 /tmp/cortex-backup-aviso.sh /usr/local/sbin/cortex-backup-aviso
-sudo install -m 644 /tmp/cortex-backup{,-aviso}.service /tmp/cortex-backup.timer /etc/systemd/system/
+sudo install -m 700 /tmp/cortex-backup-latido.sh /usr/local/sbin/cortex-backup-latido
+sudo install -m 644 /tmp/cortex-backup{,-aviso,-latido}.service /tmp/cortex-backup{,-latido}.timer /etc/systemd/system/
 sudo install -m 600 /tmp/cortex-backup.env.example /etc/cortex-backup.env   # completar ALERT_TOPIC_ID y METRICS_COMPARTMENT_ID
 sudo systemctl daemon-reload
-sudo systemctl enable --now cortex-backup.timer
+sudo systemctl enable --now cortex-backup.timer cortex-backup-latido.timer
+sudo systemctl start cortex-backup.service   # crea /var/lib/cortex-backup/ultimo-ok
 ```
+
+Sin `ultimo-ok` el latido publica 999 y la alarma `cortex-respaldo-ausente` avisa:
+correr un respaldo justo después de instalar.
 
 ## Operación
 
 ```bash
-systemctl list-timers cortex-backup.timer      # próxima corrida
-sudo systemctl start cortex-backup.service     # respaldo ahora
-journalctl -u cortex-backup.service -n 50      # log de la última corrida
+systemctl list-timers 'cortex-backup*'             # próximas corridas
+sudo systemctl start cortex-backup.service         # respaldo ahora
+journalctl -u cortex-backup.service -n 50          # log de la última corrida
+journalctl -u cortex-backup-latido.service -n 5    # últimos latidos
 ```
 
-Estado de la alarma y último dato de la métrica, desde el Mac (`$COMP` = OCID del
+Estado de las alarmas y último latido, desde el Mac (`$COMP` = OCID del
 compartment Cloud):
 
 ```bash
 oci monitoring alarm-status list-alarms-status --compartment-id "$COMP" \
-  --query 'data[?"display-name"==`cortex-respaldo-ausente`].{estado:status,desde:"timestamp-triggered"}'
+  --query 'data[?starts_with("display-name",`cortex-`)].{alarma:"display-name",estado:status,desde:"timestamp-triggered"}'
 oci monitoring metric-data summarize-metrics-data --compartment-id "$COMP" --namespace cortex_backup \
-  --query-text 'respaldo_ok[1d]{host = "ocivm"}.max()' --start-time "$(date -u -v-3d +%FT%TZ)" \
+  --query-text 'respaldo_edad_horas[1m]{host = "ocivm"}.max()' --start-time "$(date -u -v-1H +%FT%TZ)" \
   --query 'data[]."aggregated-datapoints"[-1]'
 ```
 
@@ -161,6 +183,7 @@ No se ensayó todavía la restauración completa en una VM nueva.
 
 ## Límites
 
-- La alarma de ausencia tarda hasta 26 h en avisar. Si el respaldo falla, el aviso
-  del propio servicio llega en el momento.
+- Si el timer del respaldo se detiene, el aviso llega cuando el último respaldo
+  cumple 26 h (unas 2 h después de la hora en que debió correr). Si el respaldo
+  falla, el aviso del propio servicio llega en el momento.
 - Las copias viven en la misma región y cuenta de OCI que la VM.
