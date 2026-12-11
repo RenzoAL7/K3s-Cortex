@@ -16,10 +16,11 @@ las 9 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex
 | `terradock-public` | `apps/terradock/overlays/ip` | prune + selfHeal |
 | `lima-rent-prod` | `apps/lima-rent-mlops/overlays/prod` | prune + selfHeal |
 | `storytrail-prod` | `apps/storytrail/overlays/prod` | prune + selfHeal |
+| `cloud-quiz-prod` | `apps/cloud-quiz/overlays/prod` | prune + selfHeal |
 | `argocd-config` | `infra/argocd` | solo selfHeal (sin prune) |
 
 `cortex-root` se crea a mano desde `bootstrap/root-application.yaml` y registra las
-otras 8 (`clusters/rnz-prod/kustomization.yaml`). Si se reconstruye la VM, aplicar
+otras 9 (`clusters/rnz-prod/kustomization.yaml`). Si se reconstruye la VM, aplicar
 ese archivo trae todo de vuelta.
 
 Todas menos `argocd-config` tienen el finalizer de Argo CD: **borrar `cortex-root`

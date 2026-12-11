@@ -20,6 +20,7 @@ y el recorrido de publicación.
 | Brinke | [brinke.renzoaguilar.dev](https://brinke.renzoaguilar.dev) |
 | Lima Rent | [lima-rent.renzoaguilar.dev](https://lima-rent.renzoaguilar.dev) |
 | StoryTrail | [storytrail.renzoaguilar.dev](https://storytrail.renzoaguilar.dev) |
+| Cloud Quiz | [cloud-quiz.renzoaguilar.dev](https://cloud-quiz.renzoaguilar.dev) |
 | Portafolio | [renzoaguilar.dev](https://renzoaguilar.dev) |
 
 ---
