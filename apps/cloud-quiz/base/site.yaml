@@ -8,14 +8,28 @@ spec:
   ports:
     - {name: http, port: 8080, targetPort: http}
 ---
+# Avance de cada persona: un archivo JSON por cuenta. Argo CD no lo borra aunque desaparezca de Git.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cloud-quiz-datos
+  labels: {app.kubernetes.io/name: cloud-quiz}
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests: {storage: 1Gi}
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: cloud-quiz
   labels: {app.kubernetes.io/name: cloud-quiz}
 spec:
-  # Solo archivos estaticos: una replica basta. El pod nuevo arranca antes de retirar el
-  # viejo, asi el sitio no se corta al desplegar.
+  # Una replica basta. El pod nuevo arranca antes de retirar el viejo, asi el sitio no se corta
+  # al desplegar; mientras conviven, un candado en cada archivo evita que se pisen el avance.
   replicas: 1
   revisionHistoryLimit: 3
   strategy:
@@ -28,11 +42,21 @@ spec:
       labels: {app.kubernetes.io/name: cloud-quiz}
     spec:
       automountServiceAccountToken: false
-      securityContext: {runAsNonRoot: true, runAsUser: 101, runAsGroup: 101, seccompProfile: {type: RuntimeDefault}}
+      # Al desplegar, dos pods comparten el volumen un momento. Con SELinux cada pod recibe una
+      # etiqueta al azar y el nuevo le quitaria el acceso al viejo; una fija lo evita. En
+      # K3s-Cortex ya se usan s0:c500,c501 y s0:c502,c503.
+      securityContext: {runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: {type: RuntimeDefault}, seLinuxOptions: {level: "s0:c504,c505"}}
       containers:
-        - name: nginx
+        - name: servidor
           # El workflow de despliegue fija el digest publicado en el overlay de K3s-Cortex.
           image: ghcr.io/renzoal7/cloud-quiz:local
+          env:
+            # Vacios los dos: la pagina es publica y el avance queda en cada navegador.
+            # Con los dos, solo entra quien Cloudflare Access deje pasar y su avance se guarda aqui.
+            # Equipo: <equipo>.cloudflareaccess.com. AUD: Zero Trust > Access > la aplicacion de
+            # cloud-quiz.renzoaguilar.dev > Application Audience (AUD) Tag. No son secretos.
+            - {name: ACCESS_TEAM, value: ""}
+            - {name: ACCESS_AUD, value: ""}
           ports:
             - {containerPort: 8080, name: http}
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
@@ -44,12 +68,12 @@ spec:
             periodSeconds: 20
           resources:
             requests: {cpu: 10m, memory: 16Mi}
-            limits: {cpu: 200m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
           volumeMounts:
-            - {name: tmp, mountPath: /tmp}
+            - {name: datos, mountPath: /datos}
       volumes:
-        - name: tmp
-          emptyDir: {sizeLimit: 32Mi}
+        - name: datos
+          persistentVolumeClaim: {claimName: cloud-quiz-datos}
 ---
 # Dominio propio detras de Cloudflare. El balanceador de OCI solo reenvia el puerto 80,
 # asi que Cloudflare termina HTTPS y llega por HTTP (modo SSL "Flexible").
