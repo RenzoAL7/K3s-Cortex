@@ -1,0 +1,9 @@
+# Generado por .github/workflows/deploy.yml de RenzoAL7/cloud-quiz. No editar a mano.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# El workflow de despliegue agrega aqui el digest de la imagen publicada al copiarlo a K3s-Cortex.
+resources:
+  - ../../base
+images:
+  - name: ghcr.io/renzoal7/cloud-quiz
+    digest: sha256:29e6902589850d37d95df22ed1a52f6d1dae1e73deb1b4c0e7963729b7e24298
