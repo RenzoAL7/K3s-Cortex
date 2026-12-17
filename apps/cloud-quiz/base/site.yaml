@@ -8,7 +8,8 @@ spec:
   ports:
     - {name: http, port: 8080, targetPort: http}
 ---
-# Avance de cada persona: un archivo JSON por cuenta. Argo CD no lo borra aunque desaparezca de Git.
+# Cuentas (cuentas.json) y avance de cada persona (un JSON por cuenta). Argo CD no lo borra aunque
+# desaparezca de Git.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -51,12 +52,9 @@ spec:
           # El workflow de despliegue fija el digest publicado en el overlay de K3s-Cortex.
           image: ghcr.io/renzoal7/cloud-quiz:local
           env:
-            # Vacios los dos: la pagina es publica y el avance queda en cada navegador.
-            # Con los dos, solo entra quien Cloudflare Access deje pasar y su avance se guarda aqui.
-            # Equipo: <equipo>.cloudflareaccess.com. AUD: Zero Trust > Access > la aplicacion de
-            # cloud-quiz.renzoaguilar.dev > Application Audience (AUD) Tag. No son secretos.
-            - {name: ACCESS_TEAM, value: ""}
-            - {name: ACCESS_AUD, value: ""}
+            # Solo entra quien se invita desde la pagina (#/admin). Esta direccion sirve para escribir
+            # en el log el enlace completo del primer acceso del admin.
+            - {name: URL_PUBLICA, value: "https://cloud-quiz.renzoaguilar.dev"}
           ports:
             - {containerPort: 8080, name: http}
           securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
