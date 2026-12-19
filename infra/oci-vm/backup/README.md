@@ -36,16 +36,18 @@ exitoso, y las alarmas vigilan ese valor.
 | `k3s-server.tar.gz` | `state.db` (copia consistente con la API de backup de SQLite), `token`, `cred/`, `tls/`, `etc/`, `manifests/` y `/etc/rancher/k3s/config.yaml` |
 | `postgres-lima-rent.sql.gz` | `pg_dumpall` de `lima-rent-postgres-0` (MLflow) |
 | `postgres-gasto-publico.sql.gz` | `pg_dumpall` de `airflow-postgres-0` |
-| `cloud-quiz-datos.tar.gz` | Avance de Cloud Quiz: los `*.json` del PVC `cloud-quiz-datos`, uno por persona (`<sha256 del correo>.json`) |
+| `cloud-quiz-datos.tar.gz` | Cuentas y avance de Cloud Quiz, del PVC `cloud-quiz-datos`: `cuentas.json` (personas, sesiones e invitaciones) y un `<id>.json` por cuenta con su avance. El `id` son 32 caracteres hexadecimales y está en `cuentas.json` |
 | `SHA256SUMS` | Se sube al final. Si falta, esa copia quedó a medias: no usarla |
 
 `cred/encryption-config.json` es imprescindible: el clúster usa `secrets-encryption`
 y sin esa clave los Secrets de `state.db` son ilegibles.
 
-El avance de Cloud Quiz se lee de la carpeta del volumen en el host, porque su imagen
-no trae shell ni `tar`. Si el PVC no existe o está vacío, el log deja un `AVISO` y esa
-copia va sin el archivo. Si el volumen existe y no se puede copiar, lo demás se sube
-igual y el servicio termina con error, para que llegue el correo.
+Los datos de Cloud Quiz se leen de la carpeta del volumen en el host, porque su imagen
+no trae shell ni `tar`. Solo se copian los `*.json`: quedan fuera los candados
+(`*.json.lock`) y los temporales (`.nuevo-*`, `.prueba-*`). Si el PVC no existe o está
+vacío, el log deja un `AVISO` y esa copia va sin el archivo. Si el volumen existe y no se
+puede copiar, lo demás se sube igual y el servicio termina con error, para que llegue el
+correo.
 
 Aparte, OCI respalda el boot volume completo una vez al mes (policy
 `cortex-mensual-gratis`). Sirve para recuperar la VM entera (sistema, firewalld,
@@ -58,8 +60,15 @@ No se guarda `gasto-data` (el pipeline de peru-spend-tracker lo regenera), las
 imágenes (están en GHCR) ni los manifiestos de las aplicaciones (están en Git).
 
 El archivo de K3s contiene secretos: el token, las llaves de la CA y la clave de
-cifrado. El de Cloud Quiz contiene los correos de las personas invitadas. El bucket es
-privado.
+cifrado. El de Cloud Quiz contiene el nombre que se le puso a cada persona, en qué
+equipos entró y su avance con sus notas. De las sesiones y las invitaciones solo lleva
+el hash SHA-256, así que no sirve para entrar, y las cuentas no llevan correo. El bucket
+es privado.
+
+Hasta el 17 de diciembre de 2026 Cloud Quiz guardaba un archivo por correo
+(`<sha256 del correo>.json`, 64 caracteres) con el correo dentro. Las copias de esos
+días lo contienen, y también las posteriores si esos archivos siguen en el volumen. El
+servidor ya no los usa.
 
 ## Recursos en OCI
 
@@ -154,10 +163,10 @@ gzip -dc postgres-lima-rent.sql.gz | kubectl -n lima-rent exec -i lima-rent-post
 
 El error `role "mlflow" already exists` es esperable y no afecta.
 
-### El avance de Cloud Quiz
+### Las cuentas y el avance de Cloud Quiz
 
-Con la copia ya en la VM (`scp`). No hace falta detener nada: el servidor lee el archivo
-en cada petición y cada uno se reemplaza con un rename. Los archivos se extraen dentro
+Con la copia ya en la VM (`scp`). No hace falta detener nada: el servidor nota cuando un
+archivo cambió y cada uno se reemplaza con un rename. Los archivos se extraen dentro
 del propio volumen para que tomen su etiqueta de SELinux; traídos con `mv` desde `/tmp`,
 el pod no podría leerlos.
 
@@ -170,11 +179,31 @@ sudo find "$RUTA/.restaurar" -name '*.json' -exec mv -f -t "$RUTA" {} +
 sudo rmdir "$RUTA/.restaurar"
 ```
 
-Para una sola persona, agregar su archivo al final del `tar`. El nombre sale del correo
-en minúsculas:
+Esto también restaura `cuentas.json`: las personas, los accesos y las sesiones vuelven a
+como estaban en la fecha de la copia.
+
+- Quien perdió el acceso o fue borrado después de esa fecha lo recupera. Revisar la lista
+  en `#/admin` y quitárselo de nuevo.
+- Quien fue invitado después deja de tener cuenta: hay que invitarlo otra vez.
+- Si la sesión de admin no estaba en la copia, esto da un enlace nuevo para entrar:
+  `kubectl -n cloud-quiz exec deploy/cloud-quiz -- /servidor admin`.
+
+#### Una sola persona
+
+Se restaura solo su archivo de avance, sin tocar `cuentas.json`. Su cuenta tiene que
+existir todavía en el `cuentas.json` del volumen; si se borró, el servidor no usa el
+archivo, y al invitarla de nuevo recibe otro `id`. Con `PV` y `RUTA` como arriba, buscar
+el `id` por el nombre que aparece en `#/admin`:
 
 ```bash
-echo "./$(printf %s 'persona@ejemplo.com' | sha256sum | cut -d' ' -f1).json"
+sudo cat "${RUTA:?}/cuentas.json" | jq -r '.cuentas[] | select(.nombre=="Ana") | .id'
+```
+
+Debe salir un solo `id` (dos personas pueden tener el mismo nombre). Luego repetir los
+pasos de arriba, pero extrayendo solo ese archivo:
+
+```bash
+sudo tar -xzf cloud-quiz-datos.tar.gz -C "$RUTA/.restaurar" "./<id>.json"
 ```
 
 Al volver a sincronizar, cada navegador junta su copia con la restaurada y sube lo que
@@ -198,7 +227,7 @@ Luego seguir `install-k3s.sh` desde la instalación de `kubelet-imagenes.conf` e
 adelante, con la misma versión de K3s (`v1.36.4+k3s1`). Ese drop-in del kubelet
 vive en `agent/` y no entra en la copia. El script se detiene si ya existe `config.yaml`.
 Argo CD vuelve con sus Applications y resincroniza desde Git. Los PVC de
-`local-path` vuelven vacíos: restaurar cada Postgres y el avance de Cloud Quiz como en
+`local-path` vuelven vacíos: restaurar cada Postgres y los datos de Cloud Quiz como en
 las secciones anteriores. Si la carpeta de `cloud-quiz-datos` no existe, crearla antes
 con los permisos que le da `local-path` (paso sin ensayar):
 
