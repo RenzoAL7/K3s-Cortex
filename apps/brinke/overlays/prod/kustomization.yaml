@@ -1,9 +1,0 @@
-apiVersion: kustomize.config.k8s.io/v1beta1
-kind: Kustomization
-namespace: brinke
-resources:
-  - ../../base
-images:
-  - name: ghcr.io/renzoal7/brinke-te-acompa-a
-    newName: ghcr.io/renzoal7/brinke-te-acompa-a
-    newTag: sha-60b77a6aa1b0528374694b96f3d67826896d2299
