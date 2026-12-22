@@ -5,12 +5,12 @@ resources:
 - ../../base
 images:
 - name: ghcr.io/renzoal7/lima-rent-api
-  digest: sha256:6ed47ab2e0d4d6ebabcf7456792a6757a8bfa655077a754eb1d0fbad0c9c697c
+  digest: sha256:a41a3b08c321d99071223371b4c9d9f82739e0942c7bd1d159dd831dfcd9fd64
 - name: ghcr.io/renzoal7/lima-rent-dashboard
-  digest: sha256:ad44282062820ef4bac0295c0e4f8c2f3567650dcf5bcab64b2a249bfe2cbe5b
+  digest: sha256:e838df735f848f776822271f92a31f7d1fdcc7de932d7f8ed84d8e33f8758b70
 - name: ghcr.io/renzoal7/lima-rent-pipeline
-  digest: sha256:4af0b373386835ef6b4828d3f1c15ec7b23cee94cccc0c96b4c826839067b9a3
+  digest: sha256:cc8304d8eb20511b10dcd93cc89ac3a34ebea8a51108c4b17813c71b22490100
 - name: ghcr.io/renzoal7/lima-rent-mlflow
-  digest: sha256:92688058f7e6ff7f56baf4699e8c79814382980d485b37c62302342e46c7c870
+  digest: sha256:60632fdb41ef8dcd5962740cae9340c36df85d179164550dc267d6a86dd237a2
 - name: ghcr.io/renzoal7/lima-rent-site
   digest: sha256:72eff540fe864d6e9d13f2fc79b11f2223f6f24ebc1e1dbf91b9c1eb1ca4b5d8
