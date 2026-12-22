@@ -6,6 +6,5 @@ resources:
   - portafolio-application.yaml
   - terradock-application.yaml
   - lima-rent-application.yaml
-  - storytrail-application.yaml
   - cloud-quiz-application.yaml
   - argocd-config-application.yaml

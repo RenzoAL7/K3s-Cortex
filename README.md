@@ -18,7 +18,6 @@ y el recorrido de publicación.
 | Peru Spend Tracker | [peru-spend-tracker.renzoaguilar.dev](https://peru-spend-tracker.renzoaguilar.dev) |
 | TerraDock | [terradock.renzoaguilar.dev](https://terradock.renzoaguilar.dev) |
 | Lima Rent | [lima-rent.renzoaguilar.dev](https://lima-rent.renzoaguilar.dev) |
-| StoryTrail | [storytrail.renzoaguilar.dev](https://storytrail.renzoaguilar.dev) |
 | Cloud Quiz | [cloud-quiz.renzoaguilar.dev](https://cloud-quiz.renzoaguilar.dev) |
 | Portafolio | [renzoaguilar.dev](https://renzoaguilar.dev) |
 

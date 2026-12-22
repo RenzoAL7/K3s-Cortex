@@ -3,7 +3,7 @@
 ## Estado actual
 
 Verificado el 6 de diciembre de 2026 con `kubectl -n argocd get applications` en la VM:
-las 9 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex`
+las 8 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex`
 (rama `main`). `brinke-prod` se retiró el 21 de diciembre de 2026.
 
 | Application | Origen | Sync automático |
@@ -14,7 +14,6 @@ las 9 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex
 | `portafolio-prod` | `apps/portafolio/overlays/prod` | prune + selfHeal |
 | `terradock-public` | `apps/terradock/overlays/ip` | prune + selfHeal |
 | `lima-rent-prod` | `apps/lima-rent-mlops/overlays/prod` | prune + selfHeal |
-| `storytrail-prod` | `apps/storytrail/overlays/prod` | prune + selfHeal |
 | `cloud-quiz-prod` | `apps/cloud-quiz/overlays/prod` | prune + selfHeal |
 | `argocd-config` | `infra/argocd` | solo selfHeal (sin prune) |
 
