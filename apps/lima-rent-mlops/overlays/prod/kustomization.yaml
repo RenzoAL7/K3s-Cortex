@@ -13,4 +13,4 @@ images:
 - name: ghcr.io/renzoal7/lima-rent-mlflow
   digest: sha256:60632fdb41ef8dcd5962740cae9340c36df85d179164550dc267d6a86dd237a2
 - name: ghcr.io/renzoal7/lima-rent-site
-  digest: sha256:72eff540fe864d6e9d13f2fc79b11f2223f6f24ebc1e1dbf91b9c1eb1ca4b5d8
+  digest: sha256:c331d9bbf2a29d34ff92add593fc2bc9315e1aed73c417e1a38cbf8cbc4d2c86
