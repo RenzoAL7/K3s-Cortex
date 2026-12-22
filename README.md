@@ -17,7 +17,6 @@ y el recorrido de publicación.
 | Growth Path | [gpath.tech](https://gpath.tech) |
 | Peru Spend Tracker | [peru-spend-tracker.renzoaguilar.dev](https://peru-spend-tracker.renzoaguilar.dev) |
 | TerraDock | [terradock.renzoaguilar.dev](https://terradock.renzoaguilar.dev) |
-| Brinke | [brinke.renzoaguilar.dev](https://brinke.renzoaguilar.dev) |
 | Lima Rent | [lima-rent.renzoaguilar.dev](https://lima-rent.renzoaguilar.dev) |
 | StoryTrail | [storytrail.renzoaguilar.dev](https://storytrail.renzoaguilar.dev) |
 | Cloud Quiz | [cloud-quiz.renzoaguilar.dev](https://cloud-quiz.renzoaguilar.dev) |
@@ -36,7 +35,7 @@ despliegues futuros de forma declarativa, versionada y auditable.
 
 - Bootstrap de Argo CD.
 - Configuración de namespaces, RBAC e ingreso de tráfico con Traefik.
-- Despliegues de GPath y Brinke gestionados por Argo CD.
+- Despliegues de las aplicaciones gestionados por Argo CD.
 - Recetas de instalación de K3s, Argo CD y Traefik en la VM.
 - Convenciones para cambios mediante Pull Requests.
 
@@ -69,7 +68,7 @@ Argo CD sincroniza el clúster K3s
 ```
 
 Cada aplicación mantiene una base reutilizable y un overlay de producción. GPath
-fija sus imágenes por digest y Brinke por un tag con el SHA del commit.
+fija sus imágenes por digest.
 
 ---
 
@@ -85,7 +84,6 @@ fija sus imágenes por digest y Brinke por un tag con el SHA del commit.
 ## Aplicaciones
 
 - `apps/gpath`: Growth Path, exploración de tecnologías presentes en vacantes.
-- `apps/brinke`: frontend móvil de Brinke, publicado bajo `/brinke`.
 
 ---
 
