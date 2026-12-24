@@ -31,3 +31,24 @@ patches:
               name: gpath-api
               port:
                 name: http
+      # Segundo dominio: las mismas rutas que gpath.tech.
+      - op: add
+        path: /spec/rules/-
+        value:
+          host: growpath.renzoaguilar.dev
+          http:
+            paths:
+              - path: /api
+                pathType: Prefix
+                backend:
+                  service:
+                    name: gpath-api
+                    port:
+                      name: http
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: gpath
+                    port:
+                      name: http
