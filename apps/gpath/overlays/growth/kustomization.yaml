@@ -9,10 +9,10 @@ resources:
 images:
   - name: ghcr.io/renzoal7/gitpath
     newName: ghcr.io/renzoal7/gitpath
-    digest: sha256:a0a004649f6d06e3dda31da52b41a643f9c5ea9068305d8e0d36b38636bfa568
+    digest: sha256:236b5fb0daf0e902db9abcf108feca299df386a5fbbdc567725b6ce7d4a02631
   - name: ghcr.io/renzoal7/gitpath-api
     newName: ghcr.io/renzoal7/gitpath-api
-    digest: sha256:917931b1cbe8fe13b83750ab146ce99d6556cc5ddc3b4a774edb2b9324e3fa7a
+    digest: sha256:7bbbf863e7620f9d8ab654ba851d74583094f2cd63c74bcf2d952e2828a0e90b
 patches:
   - path: web-runtime.yaml
   # Comentarios de la entrevista con Gemma (../../interview-model). Si el modelo está
