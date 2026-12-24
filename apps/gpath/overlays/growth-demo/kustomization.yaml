@@ -23,6 +23,9 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: localhost
+      # La demo no responde en el segundo dominio de producción.
+      - op: remove
+        path: /spec/rules/1
   - target:
       kind: PodDisruptionBudget
       name: gpath
