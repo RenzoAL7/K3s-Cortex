@@ -8,10 +8,10 @@ resources:
 images:
   - name: ghcr.io/renzoal7/gitpath
     newName: ghcr.io/renzoal7/gitpath
-    digest: sha256:af43aafa659c9d3a373d47fb75004723a8309f8476cc1e2bfabbb126ee2442d8
+    digest: sha256:a0a004649f6d06e3dda31da52b41a643f9c5ea9068305d8e0d36b38636bfa568
   - name: ghcr.io/renzoal7/gitpath-api
     newName: ghcr.io/renzoal7/gitpath-api
-    digest: sha256:e0af775525d03f47e9af5beee9d8e5473e828e5e7e23af96315c8380a86028dc
+    digest: sha256:917931b1cbe8fe13b83750ab146ce99d6556cc5ddc3b4a774edb2b9324e3fa7a
 patches:
   - path: web-runtime.yaml
   - target:
