@@ -1,0 +1,26 @@
+# Aparte de gpath-prod: si el modelo falla o se retira, el despliegue de la web no se entera.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gpath-interview-model
+  namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: gpath
+    app.kubernetes.io/managed-by: cortex-root
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/RenzoAL7/K3s-Cortex.git
+    targetRevision: main
+    path: apps/gpath/interview-model
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: gpath
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

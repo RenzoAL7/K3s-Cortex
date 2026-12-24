@@ -1,0 +1,11 @@
+# Solo guarda los pesos, que se pueden volver a bajar: no necesita respaldo.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: interview-model
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 6Gi

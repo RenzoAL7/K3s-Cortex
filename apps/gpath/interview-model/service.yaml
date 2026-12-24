@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: interview-model
+  labels:
+    app.kubernetes.io/name: interview-model
+    app.kubernetes.io/part-of: gpath
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: interview-model
+  ports:
+    - name: http
+      port: 8091
+      targetPort: http

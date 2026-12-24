@@ -1,0 +1,18 @@
+# Solo la API de GrowPath puede hablarle al modelo. No tiene Ingress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: interview-model-solo-api
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: interview-model
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: gpath-api
+      ports:
+        - protocol: TCP
+          port: 8091
