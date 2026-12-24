@@ -11,14 +11,11 @@ intento de cada respuesta. Es opcional: sin el modelo, la entrevista usa sus gu�
 - **Acceso:** solo la API de GrowPath, por NetworkPolicy. No tiene Ingress.
 - **Privacidad:** no guarda las respuestas ni las escribe en los registros.
 
-## Antes de fusionar
+## Memoria y disco
 
-El disco necesita más de 5,2 GB y la memoria se comparte con el pipeline de Peru Spend
-Tracker, que puede usar 5 GiB. Revisar en la VM:
-
-```bash
-ssh OCI_VM 'df -h /var/lib/rancher; free -h'
-```
+La VM tiene 4 núcleos y 22,4 GiB, con 6,7 GiB en uso el 24 de diciembre de 2026. Alcanza
+para el modelo (6 GiB) junto al pipeline de Peru Spend Tracker con su overlay `2ocpu`
+(5 GiB). Con el overlay `4ocpu`, que le da 12 GiB, los dos a la vez no entran.
 
 ## Medir
 
