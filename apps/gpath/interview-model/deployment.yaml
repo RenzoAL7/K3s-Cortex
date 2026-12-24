@@ -106,9 +106,9 @@ spec:
             - "4096"
             - --parallel
             - "1"
-            # Deja libre uno de los 3 núcleos de la VM.
+            # Deja libre uno de los 4 núcleos de la VM.
             - --threads
-            - "2"
+            - "3"
             - --jinja
             # Sin razonamiento previo: duplicaba la espera.
             - --reasoning-budget
@@ -133,7 +133,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
-              cpu: "2"
+              cpu: "3"
               memory: 6Gi
           startupProbe:
             httpGet:

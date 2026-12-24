@@ -15,6 +15,24 @@ images:
     digest: sha256:917931b1cbe8fe13b83750ab146ce99d6556cc5ddc3b4a774edb2b9324e3fa7a
 patches:
   - path: web-runtime.yaml
+  # Comentarios de la entrevista con Gemma (../../interview-model). Si el modelo está
+  # apagado, la API lo detecta y la página usa sus guías escritas.
+  - target:
+      kind: Deployment
+      name: gpath-analyzer-api
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: INTERVIEW_MODEL_URL
+          value: http://interview-model:8091
+      # Sin esto, el límite por persona se comparte entre todos los visitantes: la API ve
+      # la dirección de Traefik y no la suya. El balanceador solo acepta a Cloudflare.
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: CLIENT_IP_HEADER
+          value: cf-connecting-ip
   - target:
       kind: Ingress
       name: gpath

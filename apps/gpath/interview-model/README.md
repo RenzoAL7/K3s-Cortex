@@ -11,18 +11,14 @@ intento de cada respuesta. Es opcional: sin el modelo, la entrevista usa sus gu�
 - **Acceso:** solo la API de GrowPath, por NetworkPolicy. No tiene Ingress.
 - **Privacidad:** no guarda las respuestas ni las escribe en los registros.
 
-## Antes de fusionar
+## Memoria y disco
 
-El disco necesita más de 5,2 GB y la memoria se comparte con el pipeline de Peru Spend
-Tracker, que puede usar 5 GiB. Revisar en la VM:
-
-```bash
-ssh OCI_VM 'df -h /var/lib/rancher; free -h'
-```
+La VM tiene 4 núcleos y 22,4 GiB, con 6,7 GiB en uso el 24 de diciembre de 2026. Alcanza
+para el modelo (6 GiB) junto al pipeline de Peru Spend Tracker con su overlay `2ocpu`
+(5 GiB). Con el overlay `4ocpu`, que le da 12 GiB, los dos a la vez no entran.
 
 ## Medir
 
-El modelo arranca **sin conectar a la API**: primero hay que saber cuánto tarda en la VM.
 `medicion.json` es una petición real de la entrevista, con una respuesta inventada.
 
 ```bash
@@ -33,36 +29,17 @@ ssh OCI_VM 'sudo /usr/local/bin/k3s kubectl -n gpath exec -i deploy/interview-mo
 ```
 
 La primera medida es la que vale: al repetirla, el modelo ya tiene leída la pregunta. La API
-corta a los 50 segundos y las respuestas largas tardan más, así que conviene conectarlo
-solo si baja de unos 35.
+corta a los 50 segundos y las respuestas largas tardan más: si pasa de unos 35, conviene
+desconectarlo.
 
-## Conectar
+## Conexión con la API
 
-En `apps/gpath/overlays/growth/kustomization.yaml`, dentro de `patches`:
+`INTERVIEW_MODEL_URL`, en `apps/gpath/overlays/growth/kustomization.yaml`. Con el modelo
+listo, `https://growpath.renzoaguilar.dev/api/interview` responde `{"comments":true}`.
+Mientras carga o si se apaga, responde `false` y la entrevista sigue con sus guías.
 
-```yaml
-  - target:
-      kind: Deployment
-      name: gpath-analyzer-api
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: INTERVIEW_MODEL_URL
-          value: http://interview-model:8091
-      # Sin esto, el límite por persona se comparte entre todos los visitantes: la API ve
-      # la dirección de Traefik y no la suya.
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: CLIENT_IP_HEADER
-          value: cf-connecting-ip
-```
+## Desconectar o retirar
 
-Comprobar que `https://growpath.renzoaguilar.dev/api/interview` responda
-`{"comments":true}`.
-
-## Retirar
-
-Quitar primero ese parche y luego `gpath-interview-model-application.yaml` de
-`clusters/rnz-prod`. Argo CD borra el pod y el volumen con los pesos.
+- **Desconectar:** quitar `INTERVIEW_MODEL_URL` de ese overlay.
+- **Retirar:** además, quitar `gpath-interview-model-application.yaml` de
+  `clusters/rnz-prod`. Argo CD borra el pod y el volumen con los pesos.
