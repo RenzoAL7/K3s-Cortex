@@ -77,7 +77,7 @@ o() { oci --region us-ashburn-1 "$@"; }
 En otra terminal, durante todo el corte:
 
 ```bash
-while true; do printf '%s ' "$(date +%T)"; curl -s -o /dev/null -m 5 -w '%{http_code}\n' https://gpath.tech/healthz; sleep 1; done
+while true; do printf '%s ' "$(date +%T)"; curl -s -o /dev/null -m 5 -w '%{http_code}\n' https://growpath.renzoaguilar.dev/healthz; sleep 1; done
 ```
 
 ### Fase 1 — añadir el NodePort sin quitar el hostPort (toca producción)
@@ -181,8 +181,8 @@ o lb backend-set delete --load-balancer-id "$LB" --backend-set-name bs-sonda-nod
 Comprobar los sitios públicos (y que no haya bucles de redirección http→https):
 
 ```bash
-curl --fail https://gpath.tech/healthz
-curl --fail https://gpath.tech/api/release
+curl --fail https://growpath.renzoaguilar.dev/healthz
+curl --fail https://growpath.renzoaguilar.dev/api/release
 for h in renzoaguilar.dev lima-rent.renzoaguilar.dev peru-spend-tracker.renzoaguilar.dev; do
   printf '%s ' "$h"; curl -s -o /dev/null -w '%{http_code}\n' "https://$h/"
 done

@@ -77,8 +77,10 @@ Verificado el 7 de septiembre de 2026 a las 01:05 UTC: los dos health checks del
 backend indicaron `OK`. El smoke test de web y API sobre `https://gpath.tech` pasó.
 
 ```bash
-curl --fail https://gpath.tech/healthz
-curl --fail https://gpath.tech/api/release
+curl --fail https://growpath.renzoaguilar.dev/healthz
+curl --fail https://growpath.renzoaguilar.dev/api/release
+# gpath.tech responde 301 hacia growpath.renzoaguilar.dev
+curl -sI https://gpath.tech/ | grep -iE '^(HTTP|location)'
 ```
 
 Para volver a acceso privado: aplicar `growth-demo`, volver el Service de Traefik a
