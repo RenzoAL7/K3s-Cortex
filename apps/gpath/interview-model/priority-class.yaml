@@ -1,0 +1,9 @@
+# Si a la VM le falta memoria, este pod es de los primeros en salir. La entrevista sigue
+# funcionando sin él, con sus guías escritas.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: gpath-opcional
+value: -100
+preemptionPolicy: Never
+description: Mejora opcional de GrowPath; nunca desplaza a otras aplicaciones.

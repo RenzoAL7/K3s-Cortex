@@ -1,0 +1,10 @@
+# Gemma para los comentarios de la entrevista de GrowPath. Ver README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: gpath
+resources:
+  - priority-class.yaml
+  - storage.yaml
+  - deployment.yaml
+  - service.yaml
+  - network-policy.yaml
