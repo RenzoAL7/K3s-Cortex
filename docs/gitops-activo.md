@@ -104,7 +104,7 @@ kubectl -n argocd get application gpath-prod \
 Desde el repo GPath en el Mac:
 
 ```bash
-SMOKE_BASE_URL=https://gpath.tech node scripts/smoke.mjs
+SMOKE_BASE_URL=https://growpath.renzoaguilar.dev node scripts/smoke.mjs
 ```
 
 El health check `/healthz` del LB verifica la web. El smoke también comprueba la

@@ -14,7 +14,7 @@ y el recorrido de publicación.
 
 | Aplicación | Enlace |
 | --- | --- |
-| Growth Path | [gpath.tech](https://gpath.tech) |
+| Growth Path | [growpath.renzoaguilar.dev](https://growpath.renzoaguilar.dev) |
 | Peru Spend Tracker | [peru-spend-tracker.renzoaguilar.dev](https://peru-spend-tracker.renzoaguilar.dev) |
 | TerraDock | [terradock.renzoaguilar.dev](https://terradock.renzoaguilar.dev) |
 | Lima Rent | [lima-rent.renzoaguilar.dev](https://lima-rent.renzoaguilar.dev) |

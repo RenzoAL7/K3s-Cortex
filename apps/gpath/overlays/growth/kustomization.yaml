@@ -5,6 +5,7 @@ namespace: gpath
 resources:
   - ../../base
   - ../../api
+  - redirect.yaml
 images:
   - name: ghcr.io/renzoal7/gitpath
     newName: ghcr.io/renzoal7/gitpath
@@ -20,7 +21,7 @@ patches:
     patch: |-
       - op: add
         path: /spec/rules/0/host
-        value: gpath.tech
+        value: growpath.renzoaguilar.dev
       - op: add
         path: /spec/rules/0/http/paths/0
         value:
@@ -31,11 +32,12 @@ patches:
               name: gpath-api
               port:
                 name: http
-      # Segundo dominio: las mismas rutas que gpath.tech.
+      # gpath.tech redirige (redirect.yaml), salvo /api: así no se cortan las pestañas
+      # que quedaron abiertas ni las comprobaciones de /api/release.
       - op: add
         path: /spec/rules/-
         value:
-          host: growpath.renzoaguilar.dev
+          host: gpath.tech
           http:
             paths:
               - path: /api
@@ -43,12 +45,5 @@ patches:
                 backend:
                   service:
                     name: gpath-api
-                    port:
-                      name: http
-              - path: /
-                pathType: Prefix
-                backend:
-                  service:
-                    name: gpath
                     port:
                       name: http
