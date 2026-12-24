@@ -19,7 +19,6 @@ para el modelo (6 GiB) junto al pipeline de Peru Spend Tracker con su overlay `2
 
 ## Medir
 
-El modelo arranca **sin conectar a la API**: primero hay que saber cuánto tarda en la VM.
 `medicion.json` es una petición real de la entrevista, con una respuesta inventada.
 
 ```bash
@@ -30,36 +29,17 @@ ssh OCI_VM 'sudo /usr/local/bin/k3s kubectl -n gpath exec -i deploy/interview-mo
 ```
 
 La primera medida es la que vale: al repetirla, el modelo ya tiene leída la pregunta. La API
-corta a los 50 segundos y las respuestas largas tardan más, así que conviene conectarlo
-solo si baja de unos 35.
+corta a los 50 segundos y las respuestas largas tardan más: si pasa de unos 35, conviene
+desconectarlo.
 
-## Conectar
+## Conexión con la API
 
-En `apps/gpath/overlays/growth/kustomization.yaml`, dentro de `patches`:
+`INTERVIEW_MODEL_URL`, en `apps/gpath/overlays/growth/kustomization.yaml`. Con el modelo
+listo, `https://growpath.renzoaguilar.dev/api/interview` responde `{"comments":true}`.
+Mientras carga o si se apaga, responde `false` y la entrevista sigue con sus guías.
 
-```yaml
-  - target:
-      kind: Deployment
-      name: gpath-analyzer-api
-    patch: |-
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: INTERVIEW_MODEL_URL
-          value: http://interview-model:8091
-      # Sin esto, el límite por persona se comparte entre todos los visitantes: la API ve
-      # la dirección de Traefik y no la suya.
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: CLIENT_IP_HEADER
-          value: cf-connecting-ip
-```
+## Desconectar o retirar
 
-Comprobar que `https://growpath.renzoaguilar.dev/api/interview` responda
-`{"comments":true}`.
-
-## Retirar
-
-Quitar primero ese parche y luego `gpath-interview-model-application.yaml` de
-`clusters/rnz-prod`. Argo CD borra el pod y el volumen con los pesos.
+- **Desconectar:** quitar `INTERVIEW_MODEL_URL` de ese overlay.
+- **Retirar:** además, quitar `gpath-interview-model-application.yaml` de
+  `clusters/rnz-prod`. Argo CD borra el pod y el volumen con los pesos.
