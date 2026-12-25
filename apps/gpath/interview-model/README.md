@@ -29,8 +29,8 @@ ssh OCI_VM 'sudo /usr/local/bin/k3s kubectl -n gpath exec -i deploy/interview-mo
 ```
 
 La primera medida es la que vale: al repetirla, el modelo ya tiene leída la pregunta. La API
-corta a los 50 segundos y las respuestas largas tardan más: si pasa de unos 35, conviene
-desconectarlo.
+corta a los 75 segundos y acepta hasta dos respuestas antes que la nueva: si una sola pasa de
+unos 25, la tercera persona se queda sin comentario.
 
 ## Conexión con la API
 
