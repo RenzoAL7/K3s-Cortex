@@ -7,4 +7,4 @@ resources:
 images:
   - name: ghcr.io/renzoal7/terradock-public
     newName: ghcr.io/renzoal7/terradock-public
-    digest: sha256:22ab22b25619276cd22596433873c1affab90537e3285360422c97af21cf880b
+    digest: sha256:f2ec6ad63a8c99f1c97f25ba739ef027158c4e901b20005d881ea46f5cc76638
