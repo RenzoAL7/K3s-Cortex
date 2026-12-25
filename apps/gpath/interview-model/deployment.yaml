@@ -110,6 +110,11 @@ spec:
             - --threads
             - "3"
             - --jinja
+            # Solo dice cuántas respuestas hay en espera, para avisarlo en la página. Al leer
+            # en tramos cortos, cuenta a quien llega en uno o dos segundos y no al terminar de leer.
+            - --metrics
+            - --batch-size
+            - "64"
             # Sin razonamiento previo: duplicaba la espera.
             - --reasoning-budget
             - "0"
