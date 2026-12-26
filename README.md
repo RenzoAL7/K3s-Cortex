@@ -4,7 +4,7 @@ Infraestructura como código para administrar un clúster K3s de un solo nodo en
 Oracle Cloud mediante GitOps.
 
 Argo CD sincroniza las aplicaciones desde `main` con el patrón app-of-apps: la
-Application raíz `cortex-root` registra las 8 Applications de `clusters/rnz-prod`. Ver
+Application raíz `cortex-root` registra las 9 Applications de `clusters/rnz-prod`. Ver
 [GitOps activo](docs/gitops-activo.md) para el estado verificado, las comprobaciones
 y el recorrido de publicación.
 
