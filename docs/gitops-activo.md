@@ -5,6 +5,8 @@
 Verificado el 6 de diciembre de 2026 con `kubectl -n argocd get applications` en la VM:
 las 8 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex`
 (rama `main`). `brinke-prod` se retiró el 21 de diciembre de 2026.
+`incident-lab-prod` se registró después de esa verificación y no sincroniza hasta su primera
+publicación, que crea `apps/incident-lab`.
 
 | Application | Origen | Sync automático |
 |---|---|---|
@@ -15,10 +17,11 @@ las 8 Applications están `Synced` / `Healthy`, todas desde `RenzoAL7/K3s-Cortex
 | `terradock-public` | `apps/terradock/overlays/ip` | prune + selfHeal |
 | `lima-rent-prod` | `apps/lima-rent-mlops/overlays/prod` | prune + selfHeal |
 | `cloud-quiz-prod` | `apps/cloud-quiz/overlays/prod` | prune + selfHeal |
+| `incident-lab-prod` | `apps/incident-lab/overlays/prod` | prune + selfHeal |
 | `argocd-config` | `infra/argocd` | solo selfHeal (sin prune) |
 
 `cortex-root` se crea a mano desde `bootstrap/root-application.yaml` y registra las
-otras 8 (`clusters/rnz-prod/kustomization.yaml`). Si se reconstruye la VM, aplicar
+otras 9 (`clusters/rnz-prod/kustomization.yaml`). Si se reconstruye la VM, aplicar
 ese archivo trae todo de vuelta.
 
 Todas menos `argocd-config` tienen el finalizer de Argo CD: **borrar `cortex-root`

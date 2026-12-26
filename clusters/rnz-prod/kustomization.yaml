@@ -8,4 +8,5 @@ resources:
   - terradock-application.yaml
   - lima-rent-application.yaml
   - cloud-quiz-application.yaml
+  - incident-lab-application.yaml
   - argocd-config-application.yaml
