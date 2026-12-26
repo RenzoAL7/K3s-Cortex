@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-lab
+  labels:
+    renzoaguilar.dev/panel: "true"
+    app.kubernetes.io/part-of: incident-lab
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+  annotations:
+    renzoaguilar.dev/nombre: Incident Lab

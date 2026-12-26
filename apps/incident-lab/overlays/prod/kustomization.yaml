@@ -1,0 +1,8 @@
+# Generado por scripts/promote.py de RenzoAL7/incident-lab. No editar a mano.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../../base
+images:
+- name: ghcr.io/renzoal7/incident-lab
+  digest: sha256:d32b20f7e21be2f24892b9ca7325add85719b13bf7aab93a92607a7b8d4a7eb2

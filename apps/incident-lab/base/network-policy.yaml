@@ -1,0 +1,21 @@
+# Solo Traefik puede hablar con el sitio. El pod no necesita salir a ningún lado:
+# las máquinas de los labs corren en el navegador de cada visitante.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: incident-lab-solo-traefik
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: incident-lab}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080
+  egress: []
