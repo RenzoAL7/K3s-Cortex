@@ -6,4 +6,4 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/renzoal7/cloud-quiz
-    digest: sha256:5f50747575cfe38187f55fb81f1f0c668e3c407dc07ddec6cd58fa75a1a42bba
+    digest: sha256:0fe9022547d07a490064c2788e0d90a18fda137b355bccb4815b499593a322ac
