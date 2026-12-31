@@ -15,6 +15,6 @@ transformers:
 # El workflow de RenzoAL7/portafolio reemplaza estos digests en cada push a main.
 images:
   - name: ghcr.io/renzoal7/portafolio
-    digest: sha256:fc63399269476070711e80c81ceb5e9ec8668143053cd585f814b675b256943c
+    digest: sha256:4144107754a80e0fea088474a70ebc7677e2465cbd607f6cb3e7f53aadb96141
   - name: ghcr.io/renzoal7/portafolio-estado
     digest: sha256:3606755d56f3bf8b075fe7c7614f594b63df35ff6d5d1a02a81184d9aeca1881
